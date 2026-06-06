@@ -131,7 +131,8 @@ if user_query := st.chat_input("Ask the agent anything... (e.g., 'What is 10 per
             model=model_name,
             ollama_url=ollama_url,
             temperature=temperature,
-            max_iterations=max_iterations
+            max_iterations=max_iterations,
+            chat_history=st.session_state.messages[:-1]
         ):
             if event["type"] == "iteration_start":
                 idx = event["index"]

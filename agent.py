@@ -63,14 +63,16 @@ def parse_llm_response(text: str):
         "content": text
     }
 
-def run_agent_loop(prompt: str, model: str, ollama_url: str, temperature: float = 0.1, max_iterations: int = 5):
+def run_agent_loop(prompt: str, model: str, ollama_url: str, temperature: float = 0.1, max_iterations: int = 5, chat_history: list = None):
     """
     Executes the ReAct loop, yielding step-by-step updates for the Streamlit UI.
     """
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": prompt}
+        {"role": "system", "content": SYSTEM_PROMPT}
     ]
+    if chat_history:
+        messages.extend(chat_history)
+    messages.append({"role": "user", "content": prompt})
     
     for iteration in range(max_iterations):
         yield {"type": "iteration_start", "index": iteration + 1}
@@ -92,7 +94,7 @@ def run_agent_loop(prompt: str, model: str, ollama_url: str, temperature: float 
                 f"{ollama_url.rstrip('/')}/api/chat",
                 json=payload,
                 stream=True,
-                timeout=60
+                timeout=300
             )
             
             if response.status_code != 200:
